@@ -1,0 +1,8 @@
+
+spring:
+  application.name: management
+  datasource:
+    url: jdbc:postgresql://localhost:5432/oms_db
+    username: oms_user
+    password: oms_password
+    driver-class-name: org.postgresql.Driver
