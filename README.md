@@ -17,7 +17,19 @@ sh ./scripts/setup_kafka_folders.sh
 ``` bash
 docker compose up -d
 ```
-
+#### Setup tunnel to have public url
+Open public url: https://oms-76d8fc6a.loca.lt/
+- Run
+``` bash
+npx localtunnel --subdomain oms-76d8fc6a --port 8080
+```
+- Get password
+``` bash
+wget -q -O - https://loca.lt/mytunnelpassword
+```
+- Visit https://oms-76d8fc6a.loca.lt/
+- Paste password your password
+- - -
 #### Stop and clean environment
  - Stop environment and remove containers 
 ``` bash
