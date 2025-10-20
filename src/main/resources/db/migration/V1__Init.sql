@@ -1,0 +1,38 @@
+CREATE TABLE products (
+  id BIGSERIAL PRIMARY KEY,
+  sku TEXT UNIQUE NOT NULL,
+  name TEXT,
+  stock BIGINT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE orders (
+  id UUID PRIMARY KEY,
+  shopify_order_id BIGINT,
+  status TEXT NOT NULL,
+  total_price NUMERIC,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+
+CREATE TABLE order_items (
+  id UUID PRIMARY KEY,
+  order_id UUID REFERENCES orders(id),
+  product_id BIGINT REFERENCES products(id),
+  qty INT NOT NULL
+);
+
+CREATE TABLE outbox_event (
+  id UUID PRIMARY KEY,
+  aggregate_type TEXT,
+  aggregate_id UUID,
+  type TEXT,
+  payload JSONB,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  processed BOOLEAN DEFAULT false,
+  processed_at TIMESTAMP WITH TIME ZONE
+);
+
+CREATE INDEX idx_outbox_processed ON outbox_event(processed);
+
+--Move it to tests
+INSERT INTO products (sku, name, stock) VALUES ('TSHIRT-BLACK-L', 'T-shirt Black Size L', 10)
+ON CONFLICT (sku) DO NOTHING;

@@ -37,6 +37,9 @@ dependencies {
 	implementation 'org.jetbrains.kotlin:kotlin-reflect'
 	implementation 'org.springframework.kafka:spring-kafka'
 
+    implementation 'org.flywaydb:flyway-core:11.14.1'
+
+    runtimeOnly 'org.flywaydb:flyway-database-postgresql:11.14.1'
 	runtimeOnly 'org.postgresql:postgresql'
 
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'

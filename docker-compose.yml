@@ -5,7 +5,7 @@ networks:
 services:
   postgres:
     image: postgres:18-alpine
-    container_name: oms
+    container_name: oms_db
     restart: always
     environment:
       POSTGRES_USER: oms_user
