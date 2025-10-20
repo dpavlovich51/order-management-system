@@ -1,8 +1,8 @@
 CREATE TABLE products (
-  id BIGSERIAL PRIMARY KEY,
+  id BIGSERIAL PRIMARY KEY NOT NULL,
   sku TEXT UNIQUE NOT NULL,
-  name TEXT,
-  stock BIGINT NOT NULL DEFAULT 0
+  name TEXT NOT NULL,
+  stock BIGINT NOT NULL
 );
 
 CREATE TYPE order_status AS ENUM (
@@ -14,26 +14,26 @@ CREATE TYPE order_status AS ENUM (
 );
 
 CREATE TABLE orders (
-  id UUID PRIMARY KEY,
-  shopify_order_id BIGINT,
-  status order_status NOT NULL,
-  total_price NUMERIC,
+  id UUID PRIMARY KEY NOT NULL,
+  shopify_order_id BIGINT NOT NULL,
+  status order_status NOT NULL NOT NULL,
+  total_price NUMERIC NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
 
 CREATE TABLE order_items (
-  id UUID PRIMARY KEY,
-  order_id UUID REFERENCES orders(id),
-  product_id BIGINT REFERENCES products(id),
+  id UUID PRIMARY KEY NOT NULL,
+  order_id UUID REFERENCES orders(id) NOT NULL,
+  product_id BIGINT REFERENCES products(id) NOT NULL,
   qty INT NOT NULL
 );
 
 CREATE TABLE outbox_event (
-  id UUID PRIMARY KEY,
-  aggregate_type TEXT,
-  aggregate_id UUID,
-  type TEXT,
-  payload JSONB,
+  id UUID PRIMARY KEY NOT NULL,
+  aggregate_type TEXT NOT NULL,
+  aggregate_id UUID NOT NULL,
+  type TEXT NOT NULL,
+  payload JSONB NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
   processed BOOLEAN DEFAULT false,
   processed_at TIMESTAMP WITH TIME ZONE

@@ -1,9 +1,9 @@
 package com.dp.management.service
 
-import com.dp.management.event.OrderPlacedEvent
+import com.dp.management.event.ShopifyOrderPlacedEvent
 
 interface OrderService {
 
-    fun processShopifyOrder(order: OrderPlacedEvent)
+    fun processShopifyOrder(order: ShopifyOrderPlacedEvent)
 
 }

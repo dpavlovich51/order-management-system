@@ -62,10 +62,23 @@ dependencies {
     jooqGenerator 'org.postgresql:postgresql:42.7.4'
 
     // Tests
+    testImplementation 'com.h2database:h2:2.2.224'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
     testImplementation 'org.springframework.kafka:spring-kafka-test'
+
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// ========================
+// Source Sets
+// ========================
+sourceSets {
+    main {
+        kotlin {
+            srcDirs 'src/main/kotlin', 'build/generated/jooq'
+        }
+    }
 }
 
 // ========================
@@ -82,10 +95,9 @@ allOpen {
 // ========================
 flyway {
     url = "jdbc:postgresql://localhost:5432/oms_db"
-    user = "oms_user"
-    password = "oms_password"
+    user = System.getenv('DB_USER') ?: 'oms_user'
+    password = System.getenv('DB_PASSWORD') ?: 'oms_password'
     locations = ['classpath:db/migration']
-    // драйвер берется из buildscript dependencies
     driver = 'org.postgresql.Driver'
 }
 
@@ -97,21 +109,26 @@ jooq {
     configurations {
         main {
             generationTool {
+                logging = org.jooq.meta.jaxb.Logging.WARN
+
                 jdbc {
                     driver = 'org.postgresql.Driver'
                     url = 'jdbc:postgresql://localhost:5432/oms_db'
-                    user = 'oms_user'
-                    password = 'oms_password'
+                    user = System.getenv('DB_USER') ?: 'oms_user'
+                    password = System.getenv('DB_PASSWORD') ?: 'oms_password'
                 }
+
                 generator {
                     name = 'org.jooq.codegen.KotlinGenerator'
                     database {
+                        name = 'org.jooq.meta.postgres.PostgresDatabase'
                         inputSchema = 'public'
                         includes = '.*'
-                    }
-                    target {
-                        packageName = 'com.dp.management.jooq'
-                        directory = 'src/main/generated'
+                        excludes = '''
+                            flyway_schema_history |
+                            databasechangelog |
+                            databasechangeloglock
+                        '''.trim().replace("\n", "")
                     }
                     generate {
                         javaTimeTypes = true
@@ -119,21 +136,55 @@ jooq {
                         pojosAsKotlinDataClasses = true
                         fluentSetters = true
                         kotlinSetterJvmNameAnnotationsOnIsPrefix = true
+
+                        pojos = true
+                        records = true
+                        immutableInterfaces = true
+                        daos = true
+                        springAnnotations = true
+
+                        relations = false
+                        routines = false
+                        sequences = false
+
+                        udts = true
+                    }
+
+                    target {
+                        packageName = 'com.dp.management.jooq'
+                        directory = 'build/generated/jooq'
                     }
                 }
             }
         }
     }
 }
+
 // ========================
-// Зависимость jOOQ от Flyway
+// Task Dependencies
 // ========================
-tasks.named('build').configure {
+
+tasks.named('compileKotlin') {
     dependsOn 'generateJooq'
 }
 
 tasks.named('generateJooq') {
     dependsOn 'flywayMigrate'
+
+    inputs.files(fileTree('src/main/resources/db/migration'))
+    outputs.dir('build/generated/jooq')
+}
+
+tasks.register('cleanJooq') {
+    delete 'build/generated/jooq'
+}
+
+tasks.register('regenerateJooq') {
+    dependsOn 'cleanJooq', 'generateJooq'
+}
+
+tasks.named('build') {
+    dependsOn 'generateJooq'
 }
 
 // ========================
