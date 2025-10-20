@@ -50,6 +50,7 @@ dependencies {
     implementation 'org.jetbrains.kotlin:kotlin-reflect'
 
     // Flyway
+    implementation 'org.flywaydb:flyway-database-postgresql:11.14.1'
     implementation 'org.flywaydb:flyway-core:11.14.1'
 
     // PostgreSQL
@@ -165,10 +166,25 @@ jooq {
 // ========================
 
 tasks.named('compileKotlin') {
+    doFirst {
+        println "Waiting 1 second"
+        Thread.sleep(1000)
+    }
     dependsOn 'generateJooq'
 }
 
+tasks.named('flywayMigrate') {
+    doLast {
+        println "Waiting 1 second for the updates"
+        Thread.sleep(1000)
+    }
+}
+
 tasks.named('generateJooq') {
+    doFirst {
+        println "Waiting 1 second for the updates"
+        Thread.sleep(1000)
+    }
     dependsOn 'flywayMigrate'
 
     inputs.files(fileTree('src/main/resources/db/migration'))
@@ -184,7 +200,7 @@ tasks.register('regenerateJooq') {
 }
 
 tasks.named('build') {
-    dependsOn 'generateJooq'
+    dependsOn 'compileKotlin'
 }
 
 // ========================

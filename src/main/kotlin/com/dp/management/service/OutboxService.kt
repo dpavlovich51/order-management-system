@@ -1,31 +1,30 @@
 package com.dp.management.service
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.dp.management.event.ShopifyOrderPlacedEvent
+import com.dp.management.jooq.tables.daos.OutboxEventDao
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.jooq.DSLContext
+import org.jooq.JSONB
+import org.springframework.stereotype.Service
+import java.util.*
 
-class OutboxService(private val dsl: DSLContext) {
+@Service
+class OutboxService(
+    dsl: DSLContext,
+    private val objectMapper: ObjectMapper
+) {
 
-    private val objectMapper = jacksonObjectMapper()
+    val outboxEventDao = OutboxEventDao(dsl.configuration())
 
-    fun saveShopifyOrderEvent() {
-//        val payload = objectMapper.writeValueAsString(event)
-//        val id = UUID.randomUUID()
-//
-//        dsl.insertInto(DSL.table(OutboxEvent.OUTBOX_EVENT.))
-//            .columns(
-//                DSL.field("id"),
-//                DSL.field("aggregate_type"),
-//                DSL.field("aggregate_id"),
-//                DSL.field("type"),
-//                DSL.field("payload")
-//            )
-//            .values(
-//                id,
-//                "ShopifyOrder",              // aggregate_type
-//                UUID.randomUUID(),           // aggregate_id, если у тебя нет UUID, можно сгенерировать
-//                "ShopifyOrderPlacedEvent",   // type
-//                payload
-//            )
-//            .execute()
+    fun saveShopifyOrderEvent(event: ShopifyOrderPlacedEvent) {
+        outboxEventDao.insert(
+            com.dp.management.jooq.tables.pojos.OutboxEvent(
+                id = UUID.randomUUID(),
+                aggregateType = "ShopifyOrder",
+                aggregateId = UUID.randomUUID(),
+                type = "ShopifyOrderPlacedEvent",
+                payload = JSONB.jsonb(objectMapper.writeValueAsString(event)),
+            )
+        )
     }
 }
