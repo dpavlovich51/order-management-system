@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.jooq.DSLContext
 import org.jooq.JSONB
 import org.springframework.stereotype.Service
+import java.time.OffsetDateTime
 import java.util.*
 
 @Service
@@ -24,6 +25,8 @@ class OutboxService(
                 aggregateId = UUID.randomUUID(),
                 type = "ShopifyOrderPlacedEvent",
                 payload = JSONB.jsonb(objectMapper.writeValueAsString(event)),
+                createdAt = OffsetDateTime.now(),
+                processed = false
             )
         )
     }
