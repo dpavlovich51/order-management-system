@@ -1,14 +1,20 @@
 package com.dp.management.event
 
+import java.math.BigDecimal
+import java.util.*
+
 data class OrderPlacedEvent(
-    val shopifyOrderId: Long,
-    val totalPrice: String,
+    val orderId: UUID,
+    val createdAt: String,         // Можно потом заменить на Instant, если парсишь дату
+    val totalPrice: BigDecimal,
     val currency: String,
-    val items: List<OrderItem>
+    val customerEmail: String,
+    val items: List<OrderItem>,
+    val shopifyOrderId: Long
 )
 
 data class OrderItem(
-//    Stock Keeping Unit
     val sku: String,
-    val quantity: Int = 1
+    val quantity: Int,
+    val productId: String?
 )

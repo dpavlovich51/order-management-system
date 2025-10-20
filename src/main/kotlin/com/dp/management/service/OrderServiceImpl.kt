@@ -3,10 +3,7 @@ package com.dp.management.service
 import com.dp.management.event.OrderPlacedEvent
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.jooq.DSLContext
-import org.jooq.impl.DSL.field
-import org.jooq.impl.DSL.table
 import org.springframework.stereotype.Service
-import java.util.UUID
 
 @Service
 class OrderServiceImpl(

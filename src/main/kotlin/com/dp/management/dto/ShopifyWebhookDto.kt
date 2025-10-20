@@ -3,6 +3,8 @@ package com.dp.management.dto
 import com.fasterxml.jackson.annotation.JsonProperty
 
 data class ShopifyWebhookDto(
+    @field:JsonProperty("id")
+    val id: Long,
     @field:JsonProperty("created_at")
     val createdAt: String?,
     @field:JsonProperty("total_price")
@@ -16,10 +18,12 @@ data class ShopifyWebhookDto(
 )
 
 data class ShopifyLineItemDto(
+    @field:JsonProperty("product_id")
+    val productId: String? = null,
     @field:JsonProperty("sku")
-    val sku: String,
+    val sku: String?,
     @field:JsonProperty("quantity")
-    val quantity: Int = 1
+    val quantity: Int
 )
 
 data class ShopifyCustomerDto(
