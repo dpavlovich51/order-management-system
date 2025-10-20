@@ -1,16 +1,16 @@
 package com.dp.management.controller
 
 import com.dp.management.dto.ShopifyWebhookDto
-import com.dp.management.event.OrderItem
-import com.dp.management.event.OrderPlacedEvent
+import com.dp.management.event.ProductItem
+import com.dp.management.event.ShopifyOrderPlacedEvent
 import com.dp.management.service.OrderService
+import jakarta.validation.Valid
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import java.math.BigDecimal
 import java.time.OffsetDateTime
-import java.util.*
 
 @RestController
 @RequestMapping("/webhooks/shopify")
@@ -23,7 +23,7 @@ class ShopifyWebhookController(
     }
 
     @PostMapping("/orders")
-    fun handleOrderWebhook(@RequestBody dto: ShopifyWebhookDto): ResponseEntity<Any> {
+    fun handleOrderWebhook(@Valid @RequestBody dto: ShopifyWebhookDto): ResponseEntity<Any> {
         log.info("📦 Received Shopify webhook payload: {}", dto)
 
         orderService.processShopifyOrder(dto.toEvent())
@@ -38,20 +38,17 @@ class ShopifyWebhookController(
     }
 }
 
-private fun ShopifyWebhookDto.toEvent(): OrderPlacedEvent {
-    val generatedOrderId = UUID.randomUUID()
-
-    return OrderPlacedEvent(
-        orderId = generatedOrderId,
-        shopifyOrderId = this.id,
+private fun ShopifyWebhookDto.toEvent(): ShopifyOrderPlacedEvent {
+    return ShopifyOrderPlacedEvent(
+        orderId = this.externalId,
         createdAt = this.createdAt ?: OffsetDateTime.now().toString(),
         totalPrice = this.totalPrice?.toBigDecimalOrNull() ?: BigDecimal.ZERO,
         currency = this.currency ?: "USD",
         customerEmail = this.customer?.email ?: "unknown@customer",
         items = this.lineItems.map {
-            OrderItem(
-                productId = it.productId,
-                sku = it.sku ?: "UNKNOWN-SKU",
+            ProductItem(
+                shopifyItemId = it.productId,
+                sku = it.sku,
                 quantity = it.quantity
             )
         }
