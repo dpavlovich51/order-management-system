@@ -42,3 +42,4 @@ out/
 data/
 logs
 *.log
+**/generated/

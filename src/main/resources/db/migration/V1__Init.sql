@@ -5,10 +5,18 @@ CREATE TABLE products (
   stock BIGINT NOT NULL DEFAULT 0
 );
 
+CREATE TYPE order_status AS ENUM (
+  'CREATED',
+  'RESERVED',
+  'FULFILLMENT_REQUESTED',
+  'COMPLETED',
+  'FAILED'
+);
+
 CREATE TABLE orders (
   id UUID PRIMARY KEY,
   shopify_order_id BIGINT,
-  status TEXT NOT NULL,
+  status order_status NOT NULL,
   total_price NUMERIC,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
