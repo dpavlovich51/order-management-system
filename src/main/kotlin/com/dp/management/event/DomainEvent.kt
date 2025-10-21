@@ -1,5 +1,6 @@
 package com.dp.management.event
 
+import com.dp.management.jooq.tables.pojos.OutboxEvent
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -11,9 +12,12 @@ import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 
 @Serializable
-sealed class DomainEvent(val type: Int) {
+sealed class DomainEvent(val type: String) {
+
     abstract val id: Long
     abstract val createdAt: OffsetDateTime
+
+    abstract fun toOutboxEvent(): OutboxEvent
 }
 
 object BigDecimalSerializer : KSerializer<BigDecimal> {

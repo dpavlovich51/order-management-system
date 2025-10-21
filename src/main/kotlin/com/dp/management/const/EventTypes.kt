@@ -3,13 +3,13 @@ package com.dp.management.const
 import com.dp.management.event.OrderPlacedEvent
 import kotlin.reflect.KClass
 
-enum class EventTypes(val code: Int, val clazz: KClass<OrderPlacedEvent>) {
+enum class EventTypes(val code: String, val clazz: KClass<OrderPlacedEvent>) {
 
-    ORDER_PLACED_EVENT(code = 1, clazz = OrderPlacedEvent::class),
+    ORDER_PLACED_EVENT(code = "order.placed", clazz = OrderPlacedEvent::class),
     ;
 
     companion object {
         private val map = EventTypes.entries.associateBy(EventTypes::code)
-        fun fromCode(code: Int) = map[code]
+        fun fromCode(code: String) = map[code]
     }
 }

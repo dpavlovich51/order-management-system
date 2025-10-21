@@ -31,7 +31,7 @@ CREATE TABLE order_items (
 CREATE TABLE outbox_event (
   event_id BIGINT PRIMARY KEY NOT NULL,
   aggregate_type TEXT NOT NULL,
-  type INTEGER NOT NULL,
+  type TEXT NOT NULL,
   payload JSONB NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
   processed BOOLEAN DEFAULT false,
