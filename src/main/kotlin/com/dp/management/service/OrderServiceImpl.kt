@@ -17,7 +17,7 @@ class OrderServiceImpl(
 
     @Transactional
     override fun processShopifyOrder(order: ShopifyOrderPlacedEvent) {
-        log.info("New event '${order::class.java.typeName}': ${order.orderId}")
+        log.info("New event '${order::class.java.typeName}': ${order.id}")
 
         outboxService.saveShopifyOrderEvent(order)
     }

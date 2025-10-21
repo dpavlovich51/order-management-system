@@ -8,7 +8,10 @@ import jakarta.validation.Valid
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import java.math.BigDecimal
 import java.time.OffsetDateTime
 
@@ -28,20 +31,15 @@ class ShopifyWebhookController(
 
         orderService.processShopifyOrder(dto.toEvent())
 
-        return ResponseEntity.ok("OK");
-    }
-
-    @GetMapping("/orders")
-    fun test(): ResponseEntity<String> {
-        log.info("OK")
-        return ResponseEntity.ok("OK");
+        return ResponseEntity.ok("OK")
     }
 }
 
 private fun ShopifyWebhookDto.toEvent(): ShopifyOrderPlacedEvent {
     return ShopifyOrderPlacedEvent(
-        orderId = this.externalId,
-        createdAt = this.createdAt ?: OffsetDateTime.now().toString(),
+        id = this.externalId,
+        createdAt = this.createdAt.let { str -> OffsetDateTime.parse(str!!) }
+            ?: OffsetDateTime.now(),
         totalPrice = this.totalPrice?.toBigDecimalOrNull() ?: BigDecimal.ZERO,
         currency = this.currency ?: "USD",
         customerEmail = this.customer?.email ?: "unknown@customer",

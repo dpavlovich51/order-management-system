@@ -29,9 +29,8 @@ CREATE TABLE order_items (
 );
 
 CREATE TABLE outbox_event (
-  id UUID PRIMARY KEY NOT NULL,
+  event_id BIGINT PRIMARY KEY NOT NULL,
   aggregate_type TEXT NOT NULL,
-  aggregate_id UUID NOT NULL,
   type TEXT NOT NULL,
   payload JSONB NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),

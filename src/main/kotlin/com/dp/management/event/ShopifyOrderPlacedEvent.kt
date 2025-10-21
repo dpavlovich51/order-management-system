@@ -1,15 +1,16 @@
 package com.dp.management.event
 
 import java.math.BigDecimal
+import java.time.OffsetDateTime
 
-data class ShopifyOrderPlacedEvent(
-    val orderId: Long,
-    val createdAt: String,
+open class ShopifyOrderPlacedEvent(
+    id: Long,
+    createdAt: OffsetDateTime,
     val totalPrice: BigDecimal,
     val currency: String,
     val customerEmail: String,
     val items: List<ProductItem>,
-)
+) : DomainEvent(id, createdAt)
 
 data class ProductItem(
     val sku: String,
