@@ -1,8 +1,9 @@
 package com.dp.management.controller
 
+import com.dp.management.const.ShopIds
 import com.dp.management.dto.ShopifyWebhookDto
+import com.dp.management.event.OrderPlacedEvent
 import com.dp.management.event.ProductItem
-import com.dp.management.event.ShopifyOrderPlacedEvent
 import com.dp.management.service.OutboxService
 import jakarta.validation.Valid
 import org.slf4j.Logger
@@ -35,17 +36,18 @@ class ShopifyWebhookController(
     }
 }
 
-private fun ShopifyWebhookDto.toEvent(): ShopifyOrderPlacedEvent {
-    return ShopifyOrderPlacedEvent(
+private fun ShopifyWebhookDto.toEvent(): OrderPlacedEvent {
+    return OrderPlacedEvent(
         id = this.externalId,
         createdAt = this.createdAt.let { str -> OffsetDateTime.parse(str!!) }
             ?: OffsetDateTime.now(),
         totalPrice = this.totalPrice?.toBigDecimalOrNull() ?: BigDecimal.ZERO,
         currency = this.currency ?: "USD",
         customerEmail = this.customer?.email ?: "unknown@customer",
+        shopId = ShopIds.SHOPIFY_SHOP.code,
         items = this.lineItems.map {
             ProductItem(
-                shopifyItemId = it.productId,
+                externalItemId = it.productId,
                 sku = it.sku,
                 quantity = it.quantity
             )

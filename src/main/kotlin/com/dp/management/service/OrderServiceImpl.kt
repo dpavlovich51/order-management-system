@@ -1,6 +1,6 @@
 package com.dp.management.service
 
-import com.dp.management.event.ShopifyOrderPlacedEvent
+import com.dp.management.event.OrderPlacedEvent
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -14,7 +14,7 @@ class OrderServiceImpl : OrderService {
     }
 
     @Transactional
-    override fun processShopifyOrder(order: ShopifyOrderPlacedEvent) {
+    override fun processShopifyOrder(order: OrderPlacedEvent) {
         log.info("New event '${order::class.java.typeName}': ${order.id}")
 
     }

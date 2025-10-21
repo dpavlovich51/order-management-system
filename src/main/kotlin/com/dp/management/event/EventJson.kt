@@ -11,7 +11,7 @@ class EventJson {
             classDiscriminator = "type"
             serializersModule = SerializersModule {
                 polymorphic(DomainEvent::class) {
-                    subclass(ShopifyOrderPlacedEvent::class, ShopifyOrderPlacedEvent.serializer())
+                    subclass(OrderPlacedEvent::class, OrderPlacedEvent.serializer())
                 }
             }
         }

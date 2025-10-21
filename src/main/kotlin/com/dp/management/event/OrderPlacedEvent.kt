@@ -1,11 +1,12 @@
 package com.dp.management.event
 
+import com.dp.management.const.EventTypes
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
 import java.time.OffsetDateTime
 
 @Serializable
-open class ShopifyOrderPlacedEvent(
+open class OrderPlacedEvent(
     override val id: Long,
     @Serializable(with = OffsetDateTimeSerializer::class)
     override val createdAt: OffsetDateTime,
@@ -13,12 +14,13 @@ open class ShopifyOrderPlacedEvent(
     val totalPrice: BigDecimal,
     val currency: String,
     val customerEmail: String,
+    val shopId: Int,
     val items: List<ProductItem>,
-) : DomainEvent(EventTypes.SHOPIFY_ORDER_PLACED_EVENT.code)
+) : DomainEvent(EventTypes.ORDER_PLACED_EVENT.code)
 
 @Serializable
 data class ProductItem(
     val sku: String,
     val quantity: Int,
-    val shopifyItemId: String?
+    val externalItemId: String?
 )
