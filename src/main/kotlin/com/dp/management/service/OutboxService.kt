@@ -24,7 +24,7 @@ private fun ShopifyOrderPlacedEvent.toOutboxEvent(): OutboxEvent {
     return OutboxEvent(
         eventId = this.id,
         aggregateType = "ShopifyOrder",
-        type = "ShopifyOrderPlacedEvent",
+        type = this.type,
         payload = JSONB.jsonb(
             EventJson.json.encodeToString(
                 DomainEvent.serializer(),

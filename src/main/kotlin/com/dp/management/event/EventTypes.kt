@@ -1,7 +1,7 @@
 package com.dp.management.event
 
-class EventTypes {
-    companion object {
-        const val WEBHOOK_SHOPIFY_ORDER: Int = 1
-    }
+import kotlin.reflect.KClass
+
+enum class EventTypes(val code: Int, val clazz: KClass<ShopifyOrderPlacedEvent>) {
+    SHOPIFY_ORDER_PLACED_EVENT(code = 1, clazz = ShopifyOrderPlacedEvent::class)
 }

@@ -14,7 +14,7 @@ open class ShopifyOrderPlacedEvent(
     val currency: String,
     val customerEmail: String,
     val items: List<ProductItem>,
-) : DomainEvent(EventTypes.WEBHOOK_SHOPIFY_ORDER)
+) : DomainEvent(EventTypes.SHOPIFY_ORDER_PLACED_EVENT.code)
 
 @Serializable
 data class ProductItem(
