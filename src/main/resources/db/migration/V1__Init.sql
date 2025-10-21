@@ -5,6 +5,8 @@ CREATE TABLE products (
   stock BIGINT NOT NULL
 );
 
+CREATE INDEX idx_products_sku ON products(sku);
+
 CREATE TYPE order_status AS ENUM (
   'CREATED',
   'RESERVED',

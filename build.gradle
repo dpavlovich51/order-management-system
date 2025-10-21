@@ -15,7 +15,6 @@ plugins {
     id 'org.jetbrains.kotlin.jvm' version '1.9.25'
     id 'org.jetbrains.kotlin.plugin.spring' version '1.9.25'
     id 'org.jetbrains.kotlin.plugin.jpa' version '1.9.25'
-    id 'org.jetbrains.kotlin.plugin.serialization' version '1.9.25'
 
     id 'org.springframework.boot' version '3.5.6'
     id 'io.spring.dependency-management' version '1.1.7'
@@ -50,8 +49,6 @@ dependencies {
     implementation 'org.springframework.kafka:spring-kafka'
     implementation 'com.fasterxml.jackson.module:jackson-module-kotlin'
     implementation 'org.jetbrains.kotlin:kotlin-reflect'
-
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3'
 
     // Flyway
     implementation 'org.flywaydb:flyway-database-postgresql:11.14.1'
@@ -102,7 +99,7 @@ flyway {
     url = "jdbc:postgresql://localhost:5432/oms_db"
     user = System.getenv('DB_USER') ?: 'oms_user'
     password = System.getenv('DB_PASSWORD') ?: 'oms_password'
-    locations = ['classpath:db/migration']
+    locations = ['filesystem:src/main/resources/db/migration']
     driver = 'org.postgresql.Driver'
 }
 
@@ -170,28 +167,11 @@ jooq {
 // ========================
 
 tasks.named('compileKotlin') {
-    doFirst {
-        println "Waiting 1 second"
-        Thread.sleep(1000)
-    }
     dependsOn 'generateJooq'
 }
 
-tasks.named('flywayMigrate') {
-    doLast {
-        println "Waiting 1 second for the updates"
-        Thread.sleep(1000)
-    }
-}
-
 tasks.named('generateJooq') {
-    doFirst {
-        println "Waiting 1 second for the updates"
-        Thread.sleep(1000)
-    }
     dependsOn 'flywayMigrate'
-
-    inputs.files(fileTree('src/main/resources/db/migration'))
     outputs.dir('build/generated/jooq')
 }
 

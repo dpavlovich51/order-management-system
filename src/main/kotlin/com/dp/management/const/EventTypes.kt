@@ -5,7 +5,7 @@ import kotlin.reflect.KClass
 
 enum class EventTypes(val code: String, val clazz: KClass<OrderPlacedEvent>) {
 
-    ORDER_PLACED_EVENT(code = "order.placed", clazz = OrderPlacedEvent::class),
+    ORDER_PLACED_EVENT(code = KafkaTopics.ORDER_PLACED, clazz = OrderPlacedEvent::class),
     ;
 
     companion object {

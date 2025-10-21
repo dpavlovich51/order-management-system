@@ -1,4 +1,3 @@
-
 spring:
   application.name: management
   datasource:
@@ -21,12 +20,11 @@ spring:
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       acks: all
     consumer:
-      group-id: my-group
+      group-id: oms-service-group
       auto-offset-reset: earliest
+      enable-auto-commit: false
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
-        spring:
-          json:
-            trusted:
-              packages: com.dp.*
+        spring.json.use.type.headers: true
+        spring.json.trusted.packages: "com.dp.management.event"

@@ -39,7 +39,7 @@ class ShopifyWebhookController(
 private fun ShopifyWebhookDto.toEvent(): OrderPlacedEvent {
     return OrderPlacedEvent(
         id = this.externalId,
-        createdAt = this.createdAt.let { str -> OffsetDateTime.parse(str!!) }
+        createdAt = this.createdAt?.let { str -> OffsetDateTime.parse(str) }
             ?: OffsetDateTime.now(),
         totalPrice = this.totalPrice?.toBigDecimalOrNull() ?: BigDecimal.ZERO,
         currency = this.currency ?: "USD",
