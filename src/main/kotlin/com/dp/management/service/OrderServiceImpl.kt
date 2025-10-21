@@ -7,9 +7,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
-class OrderServiceImpl(
-    private val outboxService: OutboxService
-) : OrderService {
+class OrderServiceImpl : OrderService {
 
     companion object {
         val log: Logger = LoggerFactory.getLogger(OrderServiceImpl::class.java)
@@ -19,6 +17,5 @@ class OrderServiceImpl(
     override fun processShopifyOrder(order: ShopifyOrderPlacedEvent) {
         log.info("New event '${order::class.java.typeName}': ${order.id}")
 
-        outboxService.saveShopifyOrderEvent(order)
     }
 }

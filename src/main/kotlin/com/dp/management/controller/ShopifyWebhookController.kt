@@ -3,7 +3,7 @@ package com.dp.management.controller
 import com.dp.management.dto.ShopifyWebhookDto
 import com.dp.management.event.ProductItem
 import com.dp.management.event.ShopifyOrderPlacedEvent
-import com.dp.management.service.OrderService
+import com.dp.management.service.OutboxService
 import jakarta.validation.Valid
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -18,7 +18,7 @@ import java.time.OffsetDateTime
 @RestController
 @RequestMapping("/webhooks/shopify")
 class ShopifyWebhookController(
-    private val orderService: OrderService
+    private val outboxService: OutboxService
 ) {
 
     companion object {
@@ -29,7 +29,7 @@ class ShopifyWebhookController(
     fun handleOrderWebhook(@Valid @RequestBody dto: ShopifyWebhookDto): ResponseEntity<Any> {
         log.info("📦 Received Shopify webhook payload: {}", dto)
 
-        orderService.processShopifyOrder(dto.toEvent())
+        outboxService.store(dto.toEvent())
 
         return ResponseEntity.ok("OK")
     }
