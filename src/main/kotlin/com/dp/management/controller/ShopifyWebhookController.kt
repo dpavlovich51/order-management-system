@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.math.BigDecimal
 import java.time.OffsetDateTime
+import java.util.*
 
 @RestController
 @RequestMapping("/webhooks/shopify")
@@ -37,8 +38,12 @@ class ShopifyWebhookController(
 }
 
 private fun ShopifyWebhookDto.toEvent(): OrderPlacedEvent {
+    val id = UUID.randomUUID()
     return OrderPlacedEvent(
-        id = this.externalId,
+        id = id,
+        parentId = id,
+        rootId = id,
+        externalId = this.externalId,
         createdAt = this.createdAt?.let { str -> OffsetDateTime.parse(str) }
             ?: OffsetDateTime.now(),
         totalPrice = this.totalPrice?.toBigDecimalOrNull() ?: BigDecimal.ZERO,

@@ -7,9 +7,8 @@ import com.dp.management.jooq.tables.pojos.OutboxEvent
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.jooq.DSLContext
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Isolation
-import org.springframework.transaction.annotation.Transactional
 import java.time.OffsetDateTime
+import java.util.*
 
 @Service
 class OutboxService(
@@ -19,9 +18,24 @@ class OutboxService(
 
     val outboxEventDao = OutboxEventDao(dsl.configuration())
 
-    @Transactional(isolation = Isolation.READ_COMMITTED)
     fun store(event: DomainEvent) {
         outboxEventDao.insert(event.toOutboxEvent(objectMapper))
+    }
+
+    fun store(tx: DSLContext, event: DomainEvent) {
+        val entity = event.toOutboxEvent(objectMapper)
+
+        tx.insertInto(com.dp.management.jooq.tables.references.OUTBOX_EVENT)
+            .set(tx.newRecord(com.dp.management.jooq.tables.references.OUTBOX_EVENT).apply {
+                this@apply.eventId = entity.eventId
+                this@apply.parentId = entity.parentId
+                this@apply.rootId = entity.rootId
+                this@apply.type = entity.type
+                this@apply.payload = entity.payload
+                this@apply.createdAt = entity.createdAt
+                this@apply.processed = entity.processed
+                this@apply.processedAt = entity.processedAt
+            }).execute()
     }
 
     fun fetchUnprocessed(count: Int): List<OutboxEvent> {
@@ -31,7 +45,7 @@ class OutboxService(
             .fetchInto(OutboxEvent::class.java)
     }
 
-    fun markProcessed(eventId: Long) {
+    fun markProcessed(eventId: UUID) {
         dsl.update(OUTBOX_EVENT)
             .set(OUTBOX_EVENT.PROCESSED, true)
             .set(OUTBOX_EVENT.PROCESSED_AT, OffsetDateTime.now())

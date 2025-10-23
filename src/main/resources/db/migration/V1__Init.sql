@@ -17,7 +17,7 @@ CREATE TYPE order_status AS ENUM (
 
 CREATE TABLE orders (
   id UUID PRIMARY KEY NOT NULL,
-  shopify_order_id BIGINT NOT NULL,
+  shopify_order_id BIGINT UNIQUE NOT NULL,
   status order_status NOT NULL NOT NULL,
   total_price NUMERIC NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
@@ -31,8 +31,9 @@ CREATE TABLE order_items (
 );
 
 CREATE TABLE outbox_event (
-  event_id BIGINT PRIMARY KEY NOT NULL,
-  aggregate_type TEXT NOT NULL,
+  event_id UUID PRIMARY KEY NOT NULL,
+  parent_id UUID NOT NULL,
+  root_id UUID NOT NULL,
   type TEXT NOT NULL,
   payload JSONB NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
